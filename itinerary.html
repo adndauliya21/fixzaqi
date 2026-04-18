@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Itinerary - RuteKita</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body { background:#f3f4f6; font-family:'Poppins',sans-serif; }
+.header { background:linear-gradient(135deg,#6BB6D9,#4A90E2); color:white; padding:35px; text-align:center; border-bottom-left-radius:30px; border-bottom-right-radius:30px; }
+.card-custom { background:white; border-radius:20px; padding:18px; margin-bottom:18px; box-shadow:0 10px 20px rgba(0,0,0,0.08); }
+.box { background:#f5f5f5; padding:12px; border-radius:15px; margin-bottom:10px; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.grid div { background:#f5f5f5; padding:18px; border-radius:15px; text-align:center; cursor:pointer; transition:0.2s; }
+.grid div:hover { transform:scale(1.05); }
+.active-box { background:#4A90E2 !important; color:white; }
+.btn-circle { width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.bottom-nav { position:fixed; bottom:0; width:100%; background:white; padding:10px; display:flex; justify-content:space-around; box-shadow:0 -5px 20px rgba(0,0,0,0.1); }
+.nav-item { text-decoration:none; color:#777; text-align:center; }
+.nav-item.active { color:#4A90E2; font-weight:600; }
+.result-card { display:none; background:white; border-radius:20px; padding:20px; margin-bottom:80px; box-shadow:0 10px 25px rgba(0,0,0,0.1); border-left:5px solid #4A90E2; }
+.result-card.show { display:block; }
+.table th { background:#4A90E2; color:white; font-size:13px; }
+.table td { font-size:13px; }
+.chip { display:inline-block; background:#e8f2ff; color:#4A90E2; border-radius:20px; padding:3px 12px; font-size:12px; margin:2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h4>ITINERARY</h4>
+  <small>Rencanakan perjalananmu</small>
+</div>
+
+<div class="container mt-4 mb-5" style="padding-bottom: 100px;">
+
+<!-- TUJUAN -->
+<div class="card-custom">
+  <h6 class="mb-3">Tujuan Wisata</h6>
+  <div id="listTujuan">
+    <div class="box d-flex justify-content-between align-items-center">
+      <span>📍 <span>Bali, Indonesia</span></span>
+      <i class="bi bi-x-circle text-danger" style="cursor:pointer;" onclick="hapusTujuan(this)"></i>
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-2">
+    <input type="text" id="inputTujuan" class="form-control form-control-sm" placeholder="Tambah destinasi..." style="border-radius:20px;">
+    <button class="btn btn-primary btn-sm" style="border-radius:20px;" onclick="tambahTujuan()">+ Tambah</button>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div class="card-custom">
+  <h6>Budget Perjalanan</h6>
+  <h3 id="budgetText" class="text-primary">Rp 2.000.000</h3>
+  <input type="range" min="50000" max="10000000" value="2000000" id="budget" class="form-range">
+  <div class="d-flex justify-content-between"><small>Rp 50.000</small><small>Rp 10.000.000</small></div>
+</div>
+
+<!-- TANGGAL -->
+<div class="card-custom">
+  <h6 class="mb-3">Tanggal Perjalanan</h6>
+  <div class="row g-2">
+    <div class="col-6">
+      <label class="form-label small mb-1">Berangkat</label>
+      <input type="date" id="tglBerangkat" class="form-control" style="border-radius:15px;">
+    </div>
+    <div class="col-6">
+      <label class="form-label small mb-1">Pulang</label>
+      <input type="date" id="tglPulang" class="form-control" style="border-radius:15px;">
+    </div>
+  </div>
+</div>
+
+<!-- JUMLAH -->
+<div class="card-custom">
+  <h6>Jumlah Peserta</h6>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span>Dewasa</span>
+    <div class="d-flex gap-2 align-items-center">
+      <button class="btn btn-light btn-circle" onclick="minus('dewasa')">-</button>
+      <span id="dewasa">1</span>
+      <button class="btn btn-light btn-circle" onclick="plus('dewasa')">+</button>
+    </div>
+  </div>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span>Anak - Anak</span>
+    <div class="d-flex gap-2 align-items-center">
+      <button class="btn btn-light btn-circle" onclick="minus('anak')">-</button>
+      <span id="anak">0</span>
+      <button class="btn btn-light btn-circle" onclick="plus('anak')">+</button>
+    </div>
+  </div>
+  <div class="d-flex justify-content-between align-items-center">
+    <span>Bayi</span>
+    <div class="d-flex gap-2 align-items-center">
+      <button class="btn btn-light btn-circle" onclick="minus('bayi')">-</button>
+      <span id="bayi">0</span>
+      <button class="btn btn-light btn-circle" onclick="plus('bayi')">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- JENIS WISATA -->
+<div class="card-custom">
+  <h6>Pilih Jenis Wisata</h6>
+  <div class="grid">
+    <div onclick="toggleBox(this)"><i class="bi bi-water"></i><br>Pantai</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-triangle"></i><br>Gunung</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-music-note"></i><br>Festival</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-cup-hot"></i><br>Kuliner</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-tree"></i><br>Hutan</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-bank"></i><br>Budaya</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-building"></i><br>Candi</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-columns"></i><br>Museum</div>
+    <div onclick="toggleBox(this)"><i class="bi bi-flower1"></i><br>Agrowisata</div>
+  </div>
+</div>
+
+<!-- AKOMODASI -->
+<div class="card-custom">
+  <h6>Akomodasi & Tiket</h6>
+  <div class="d-flex justify-content-between mb-2">
+    <span>🏨 Sertakan Hotel</span>
+    <input type="checkbox" id="cbHotel" class="form-check-input">
+  </div>
+  <div class="d-flex justify-content-between mb-2">
+    <span>🎫 Tiket Masuk Wisata</span>
+    <input type="checkbox" id="cbTiket" class="form-check-input">
+  </div>
+  <div class="d-flex justify-content-between">
+    <span>✈️ Estimasi Transportasi</span>
+    <input type="checkbox" id="transport" class="form-check-input">
+  </div>
+</div>
+
+<!-- TRANSPORT -->
+<div class="card-custom" id="transportBox" style="display:none;">
+  <h6>Pilih Tiket Transportasi</h6>
+  <div class="box d-flex justify-content-between align-items-center" style="cursor:pointer;" onclick="pilihTransport(this,'Bus')">
+    <span><i class="bi bi-bus-front"></i> Bus</span>
+    <i class="bi bi-circle" id="iconBus"></i>
+  </div>
+  <div class="box d-flex justify-content-between align-items-center" style="cursor:pointer;" onclick="pilihTransport(this,'Kereta')">
+    <span><i class="bi bi-train-front"></i> Kereta</span>
+    <i class="bi bi-circle" id="iconKereta"></i>
+  </div>
+  <div class="box d-flex justify-content-between align-items-center" style="cursor:pointer;" onclick="pilihTransport(this,'Pesawat')">
+    <span><i class="bi bi-airplane"></i> Pesawat</span>
+    <i class="bi bi-circle" id="iconPesawat"></i>
+  </div>
+</div>
+
+<!-- CATATAN -->
+<div class="card-custom">
+  <h6>Catatan Tambahan</h6>
+  <textarea id="catatan" class="form-control" rows="3" placeholder="Contoh: ada anggota difabel, preferensi makanan halal, dll..." style="border-radius:15px;"></textarea>
+</div>
+
+<button class="btn btn-primary w-100 mb-3" style="border-radius:20px; padding:14px;" onclick="buatItinerary()">
+  <i class="bi bi-magic"></i> Buat Itinerary Otomatis
+</button>
+
+<!-- HASIL ITINERARY -->
+<div class="result-card" id="hasilItinerary">
+  <h5 class="text-primary mb-3"><i class="bi bi-calendar-check"></i> Ringkasan Itinerary</h5>
+  <table class="table table-bordered">
+    <tbody id="tabelItinerary"></tbody>
+  </table>
+  <div id="chipWisata" class="mt-2 mb-3"></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success flex-fill" style="border-radius:20px;" onclick="simpanItinerary()">
+      <i class="bi bi-bookmark"></i> Simpan
+    </button>
+    <button class="btn btn-outline-secondary" style="border-radius:20px;" onclick="document.getElementById('hasilItinerary').classList.remove('show')">
+      Edit
+    </button>
+  </div>
+</div>
+
+</div>
+
+<!-- NAVBAR -->
+<div class="bottom-nav">
+  <a href="beranda.html" class="nav-item"><i class="bi bi-house"></i><br>Beranda</a>
+  <a href="pesanan.html" class="nav-item"><i class="bi bi-box"></i><br>Pesanan</a>
+  <a href="itinerary.html" class="nav-item active"><i class="bi bi-calendar"></i><br>Itinerary</a>
+  <a href="akunsayaa.html" class="nav-item"><i class="bi bi-person"></i><br>Saya</a>
+</div>
+
+<script>
+// Cek login
+let nama = localStorage.getItem("namaUser");
+if (!nama) { window.location.href = "login.html"; }
+
+// Budget slider
+document.getElementById("budget").oninput = function () {
+  document.getElementById("budgetText").innerText = "Rp " + Number(this.value).toLocaleString("id-ID");
+};
+
+// Counter
+function plus(id) { let el = document.getElementById(id); el.innerText = parseInt(el.innerText) + 1; }
+function minus(id) { let el = document.getElementById(id); if (parseInt(el.innerText) > 0) el.innerText = parseInt(el.innerText) - 1; }
+
+// Toggle wisata
+function toggleBox(el) { el.classList.toggle("active-box"); }
+
+// Transport
+document.getElementById("transport").onchange = function () {
+  document.getElementById("transportBox").style.display = this.checked ? "block" : "none";
+};
+
+let transportDipilih = "";
+function pilihTransport(el, val) {
+  document.querySelectorAll("#transportBox .box i[id^=icon]").forEach(i => {
+    i.className = "bi bi-circle";
+  });
+  transportDipilih = val;
+  let icons = { 'Bus': 'iconBus', 'Kereta': 'iconKereta', 'Pesawat': 'iconPesawat' };
+  let icon = document.getElementById(icons[val]);
+  if (icon) { icon.className = "bi bi-check-circle-fill text-primary"; }
+}
+
+// Tujuan
+function tambahTujuan() {
+  let val = document.getElementById("inputTujuan").value.trim();
+  if (!val) return;
+  let div = document.createElement("div");
+  div.className = "box d-flex justify-content-between align-items-center";
+  div.innerHTML = `<span>📍 ${val}</span><i class="bi bi-x-circle text-danger" style="cursor:pointer;" onclick="hapusTujuan(this)"></i>`;
+  document.getElementById("listTujuan").appendChild(div);
+  document.getElementById("inputTujuan").value = "";
+}
+function hapusTujuan(el) { el.closest(".box").remove(); }
+
+// Buat itinerary
+function buatItinerary() {
+  let tujuanEls = document.querySelectorAll("#listTujuan .box span");
+  let tujuan = Array.from(tujuanEls).map(s => s.innerText.replace("📍 ", "")).join(", ") || "-";
+  let budget = document.getElementById("budgetText").innerText;
+  let tglBerangkat = document.getElementById("tglBerangkat").value;
+  let tglPulang = document.getElementById("tglPulang").value;
+  let dewasa = document.getElementById("dewasa").innerText;
+  let anak = document.getElementById("anak").innerText;
+  let bayi = document.getElementById("bayi").innerText;
+  let hotel = document.getElementById("cbHotel").checked ? "Ya" : "Tidak";
+  let tiket = document.getElementById("cbTiket").checked ? "Ya" : "Tidak";
+  let transport = document.getElementById("transport").checked ? (transportDipilih || "Belum dipilih") : "Tidak";
+  let catatan = document.getElementById("catatan").value || "-";
+
+  if (!tglBerangkat) { alert("Pilih tanggal berangkat!"); return; }
+  if (!tglPulang) { alert("Pilih tanggal pulang!"); return; }
+
+  // Hitung durasi
+  let d1 = new Date(tglBerangkat), d2 = new Date(tglPulang);
+  let durasi = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24))) + " hari";
+
+  // Wisata yang dipilih
+  let wisata = Array.from(document.querySelectorAll(".active-box")).map(el => el.innerText.trim().replace(/\s+/g, " "));
+
+  let rows = [
+    ["Tujuan Wisata", tujuan],
+    ["Budget", budget],
+    ["Berangkat", tglBerangkat],
+    ["Pulang", tglPulang],
+    ["Durasi", durasi],
+    ["Dewasa", dewasa + " orang"],
+    ["Anak-anak", anak + " orang"],
+    ["Bayi", bayi + " orang"],
+    ["Hotel", hotel],
+    ["Tiket Masuk", tiket],
+    ["Transportasi", transport],
+    ["Catatan", catatan],
+  ];
+
+  document.getElementById("tabelItinerary").innerHTML = rows.map(r =>
+    `<tr><td style="font-weight:600;width:40%">${r[0]}</td><td>${r[1]}</td></tr>`
+  ).join("");
+
+  let chipDiv = document.getElementById("chipWisata");
+  if (wisata.length > 0) {
+    chipDiv.innerHTML = "<strong>Jenis Wisata:</strong> " + wisata.map(w => `<span class="chip">${w}</span>`).join("");
+  } else {
+    chipDiv.innerHTML = "";
+  }
+
+  document.getElementById("hasilItinerary").classList.add("show");
+  document.getElementById("hasilItinerary").scrollIntoView({ behavior: "smooth" });
+}
+
+function simpanItinerary() {
+  alert("Itinerary berhasil disimpan! ✅");
+}
+</script>
+</body>
+</html>
